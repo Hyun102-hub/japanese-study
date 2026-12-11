@@ -82,7 +82,7 @@ main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 <section class="pane on" id="voca">
 <div class="chips" id="vl"></div>
 <div class="chips" id="vh"></div>
-<p class="small" style="text-align:left;margin:0 0 4px"><span style="color:var(--red)">★</span> = 교재에 직접 연습한 한자. <b>쓰기 시험(유형2)</b>에 나올 가능성이 커요. 가린 칸은 눌러서 확인하세요.</p>
+<p class="small" style="text-align:left;margin:0 0 4px"><span style="color:var(--red)">★</span> = 교재에 직접 연습한 한자. <b>쓰기 시험(유형2)</b>에 나올 가능성이 커요. 가리기 버튼은 여러 개 함께 켜고, 한 번 더 누르면 해제돼요. 가린 칸은 눌러서 확인하세요.</p>
 <div id="vb"></div>
 </section>
 
@@ -195,21 +195,21 @@ const N=[["1日","ついたち","1일"],["2日","ふつか","2일"],["3日","み
 const SETS={w:["쓰기 필수",W],r:["읽기만",R],n:["숫자·날짜",N]};
 
 /* ---------- 단어장 ---------- */
-{let les='all',hide='';
+{let les='all',hide=new Set();
 const LS=[['all','전체'],[6,'6과'],[7,'7과'],[8,'8과'],['n','숫자·날짜']];
-const HS=[['','다 보기'],['hr','읽기 가리기'],['hm','뜻 가리기'],['hr hm','읽기+뜻 가리기'],['hk','한자 가리기']];
+const HS=[['hr','읽기 가리기'],['hm','뜻 가리기'],['hk','한자 가리기']];
 $('vl').innerHTML=LS.map(([k,n])=>`<button class="chip" data-l="${k}">${n}</button>`).join('');
 $('vh').innerHTML=HS.map(([k,n])=>`<button class="chip" data-h="${k}">${n}</button>`).join('');
 const rows=a=>a.map(c=>`<tr><td class="k jp"><span class="kw">${c[0]}</span>${c.star?'<span class="star">★</span>':''}</td><td class="r jp"><span>${c[1]}</span></td><td class="m"><span>${c[2]}</span></td></tr>`).join('');
 function vdraw(){
  document.querySelectorAll('#vl .chip').forEach(b=>b.classList.toggle('on',b.dataset.l==les));
- document.querySelectorAll('#vh .chip').forEach(b=>b.classList.toggle('on',b.dataset.h===hide));
- let h='';
- [6,7,8].forEach(l=>{if(les!=='all'&&les!=l)return;const a=[...W.filter(c=>c[3]===l).map(c=>Object.assign([...c],{star:1})),...R.filter(c=>c[3]===l)];h+=`<h3 class="vh">${l}과 <small>${a.length}개</small></h3><table class="vt ${hide}"><tbody>${rows(a)}</tbody></table>`});
- if(les==='all'||les==='n')h+=`<h3 class="vh">숫자·날짜 특수 읽기 <small>${N.length}개</small></h3><table class="vt ${hide}"><tbody>${rows(N)}</tbody></table>`;
+ document.querySelectorAll('#vh .chip').forEach(b=>b.classList.toggle('on',hide.has(b.dataset.h)));
+ let h='';const hc=[...hide].join(' ');
+ [6,7,8].forEach(l=>{if(les!=='all'&&les!=l)return;const a=[...W.filter(c=>c[3]===l).map(c=>Object.assign([...c],{star:1})),...R.filter(c=>c[3]===l)];h+=`<h3 class="vh">${l}과 <small>${a.length}개</small></h3><table class="vt ${hc}"><tbody>${rows(a)}</tbody></table>`});
+ if(les==='all'||les==='n')h+=`<h3 class="vh">숫자·날짜 특수 읽기 <small>${N.length}개</small></h3><table class="vt ${hc}"><tbody>${rows(N)}</tbody></table>`;
  $('vb').innerHTML=h}
 $('vl').onclick=e=>{const b=e.target.closest('[data-l]');if(b){les=isNaN(b.dataset.l)?b.dataset.l:+b.dataset.l;vdraw()}};
-$('vh').onclick=e=>{const b=e.target.closest('[data-h]');if(b){hide=b.dataset.h;vdraw()}};
+$('vh').onclick=e=>{const b=e.target.closest('[data-h]');if(b){const k=b.dataset.h;hide.has(k)?hide.delete(k):hide.add(k);vdraw()}};
 $('vb').onclick=e=>{const s=e.target.closest('.vt span');if(s)s.classList.toggle('peek')};
 vdraw()}
 let set='w',mode='write',deck=[],pos=0,known=store.get('jk',{}),onlyWeak=false;
