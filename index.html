@@ -14,6 +14,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .jp{font-family:"Zen Maru Gothic","Noto Sans KR",sans-serif}
+.sk{font-size:.62em;color:var(--red);font-weight:800}
+.vt.hr .r span:not(.peek) .sk,.vt.hk .k .kw:not(.peek) .sk{color:transparent}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -83,7 +85,7 @@ main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 <section class="pane on" id="voca">
 <div class="chips" id="vl"></div>
 <div class="chips" id="vh"></div>
-<p class="small" style="text-align:left;margin:0 0 4px"><span style="color:var(--red)">★</span> = 교재에 직접 연습한 한자. <b>쓰기 시험(유형2)</b>에 나올 가능성이 커요. 가리기 버튼은 여러 개 함께 켜고, 한 번 더 누르면 해제돼요. 가린 칸은 눌러서 확인하세요.</p>
+<p class="small" style="text-align:left;margin:0 0 4px"><span style="color:var(--red)">★</span> = 교재에 직접 연습한 한자. <b>쓰기 시험(유형2)</b>에 나올 가능성이 커요. 가리기 버튼은 여러 개 함께 켜고, 한 번 더 누르면 해제돼요. 가린 칸은 눌러서 확인하세요. 작게 쓰는 글자(<span class="jp"><span class="sk">っ</span><span class="sk">ゃ</span><span class="sk">ゅ</span><span class="sk">ょ</span></span>)는 빨간 작은 글씨로 표시돼요.</p>
 <div id="vb"></div>
 </section>
 
@@ -181,6 +183,7 @@ mark{background:none;color:var(--red);font-weight:700}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sm=s=>String(s).replace(/[っゃゅょぁぃぅぇぉ]/g,'<span class="sk">$&</span>');
 
 /* D-day */
 {const t=new Date(),e=new Date(2026,11,16),d=Math.round((new Date(e.getFullYear(),e.getMonth(),e.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);$('dd').textContent=d>0?'D-'+d:d===0?'D-DAY':'끝!'}
@@ -201,7 +204,7 @@ const LS=[['all','전체'],[6,'6과'],[7,'7과'],[8,'8과'],['n','숫자·날짜
 const HS=[['hr','읽기 가리기'],['hm','뜻 가리기'],['hk','한자 가리기']];
 $('vl').innerHTML=LS.map(([k,n])=>`<button class="chip" data-l="${k}">${n}</button>`).join('');
 $('vh').innerHTML=HS.map(([k,n])=>`<button class="chip" data-h="${k}">${n}</button>`).join('');
-const rows=a=>a.map(c=>`<tr><td class="k jp"><span class="kw">${c[0]}</span>${c.star?'<span class="star">★</span>':''}</td><td class="r jp"><span>${c[1]}</span></td><td class="m"><span>${c[2]}</span></td></tr>`).join('');
+const rows=a=>a.map(c=>`<tr><td class="k jp"><span class="kw">${c[0]}</span>${c.star?'<span class="star">★</span>':''}</td><td class="r jp"><span>${sm(c[1])}</span></td><td class="m"><span>${c[2]}</span></td></tr>`).join('');
 function vdraw(){
  document.querySelectorAll('#vl .chip').forEach(b=>b.classList.toggle('on',b.dataset.l==les));
  document.querySelectorAll('#vh .chip').forEach(b=>b.classList.toggle('on',hide.has(b.dataset.h)));
@@ -225,7 +228,7 @@ function draw(){
  const c=deck[pos],all=SETS[set][1],k=all.filter(x=>known[key(x)]).length;
  $('flip').classList.remove('back');
  const w=mode==='write';
- $('cf').textContent=w?c[1]:c[0];$('cb').textContent=w?c[0]:c[1];$('cb2').textContent=w?c[1]:c[0];$('cm').textContent=c[2];
+ $('cf').innerHTML=sm(w?c[1]:c[0]);$('cb').innerHTML=sm(w?c[0]:c[1]);$('cb2').innerHTML=sm(w?c[1]:c[0]);$('cm').textContent=c[2];
  $('ctag').textContent=$('ctag2').textContent=c[3]?c[3]+'과':'숫자·날짜';
  $('cpos').textContent=`${pos+1} / ${deck.length}`;$('cknow').textContent=`외운 카드 ${k} / ${all.length}`;$('cbar').style.width=k/all.length*100+'%';
  document.querySelectorAll('.stamp').forEach(s=>s.remove());
@@ -269,7 +272,7 @@ const T=[["유형1. 【 】 한자·숫자를 히라가나로 (1점)",1,[["【�
 ["유형4. ます형으로 (1점)",1,[["買う","買います"],["帰る","帰ります (1그룹 예외)"],["食べる","食べます"],["来る","来ます (きます)"],["待つ","待ちます"]]],
 ["유형5. 일본어로 (2점)",2,[["커피보다 차 쪽을 좋아합니다.","コーヒーよりお茶の方が好きです。"],["음료 중에서 무엇을 가장 좋아합니까?","飲み物の中で何が一番好きですか。"],["파티는 즐겁지 않았습니다.","パーティーは楽しくありませんでした。"],["호텔까지 얼마나 걸립니까?","ホテルまでどのぐらいかかりますか。"],["다나카 씨는 친절하고 성실합니다.","田中さんは親切でまじめです。"]]]];
 let marks=store.get('jmock',{}),n=0,html='';
-T.forEach(([h,pt,qs])=>{html+=`<h3 class="mh">${h}</h3>`;qs.forEach(([q,a])=>{n++;html+=`<div class="mq" data-i="${n}" data-p="${pt}"><span class="n">${n}</span><span class="t ${pt&&h.startsWith('유형5')?'':'jp'}">${q}</span><span class="ox"><button class="s">답</button><button class="bo">○</button><button class="bx">×</button></span><span class="a jp">${a}</span></div>`})});
+T.forEach(([h,pt,qs])=>{html+=`<h3 class="mh">${h}</h3>`;qs.forEach(([q,a])=>{n++;html+=`<div class="mq" data-i="${n}" data-p="${pt}"><span class="n">${n}</span><span class="t ${pt&&h.startsWith('유형5')?'':'jp'}">${q}</span><span class="ox"><button class="s">답</button><button class="bo">○</button><button class="bx">×</button></span><span class="a jp">${sm(a)}</span></div>`})});
 $('ml').innerHTML=html;
 function score(){let s=0;document.querySelectorAll('.mq').forEach(r=>{const m=marks[r.dataset.i];r.classList.toggle('o',m==='o');r.classList.toggle('x',m==='x');if(m)r.classList.add('show');if(m==='o')s+=+r.dataset.p});$('ms').textContent=s+' / 50';store.set('jmock',marks)}
 $('ml').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.mq');if(!b||!r)return;if(b.classList.contains('s'))r.classList.toggle('show');else{const v=b.classList.contains('bo')?'o':'x';marks[r.dataset.i]=marks[r.dataset.i]===v?undefined:v;if(!marks[r.dataset.i])delete marks[r.dataset.i];score()}};
