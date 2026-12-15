@@ -98,6 +98,7 @@ main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 <div class="face"><span class="tag" id="ctag"></span><div class="big jp" id="cf"></div><span class="hint">눌러서 정답 보기</span></div>
 <div class="face b"><span class="tag" id="ctag2"></span><div class="big jp" id="cb"></div><div class="mid jp" id="cb2"></div><div class="small" id="cm"></div></div>
 </div></div>
+<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="bprev">← 이전 카드</button><button class="btn ghost" id="bskip">다음 카드 →</button></div>
 <div class="row"><button class="btn no" id="bno">모르겠어요</button><button class="btn yes" id="byes">알아요</button></div>
 <div class="row" style="margin-top:10px"><button class="btn ghost" id="bshuf">섞기</button><button class="btn ghost" id="bweak">모르는 것만</button></div>
 <p class="small">쓰기 모드: 히라가나를 보고 종이에 한자를 써 본 뒤 뒤집기 (시험 유형2, 20점)</p>
@@ -240,6 +241,9 @@ $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset
 $('flip').onclick=()=>$('flip').classList.toggle('back');
 $('flip').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('flip').classList.toggle('back')}};
 $('byes').onclick=()=>next(1);$('bno').onclick=()=>next(0);
+const go=d=>{pos=(pos+d+deck.length)%deck.length;draw()};
+$('bprev').onclick=()=>go(-1);$('bskip').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(!$('card').classList.contains('on'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 $('bshuf').onclick=build;$('bweak').onclick=()=>{onlyWeak=!onlyWeak;build()};
 build();
 
